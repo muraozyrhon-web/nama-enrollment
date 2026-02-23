@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enrollment</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #f6f4ee;
+  --fg: #2e2e2e;
+  --accent: #c39a59;
+  --glass: rgba(255,255,255,0.35);
+  --blur: blur(14px);
+  --radius: 14px;
+   --blur-amount: 6px;
+}
+.dark {
+  --bg: #0f0f0f;
+  --fg: #eeeeee;
+  --accent: #d4b06f;
+  --glass: rgba(40,40,40,0.45);
+  --blur: blur(18px);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+body {
+  background: url('enrollment background.png') no-repeat center center fixed;
+  background-size: cover;
+  color: var(--fg);
+  overflow-x: hidden;
+  transition: 0.4s ease;
+}
+
+/* Loading Screen */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg);
+  z-index: 99999;
+  animation: fadeOut 1s 2s forwards;
+}
+.loader {
+  width: 60px;
+  height: 60px;
+  border: 6px solid var(--accent);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 1s infinite linear;
+}
+
+@keyframes spin {100% {transform: rotate(360deg);} }
+@keyframes fadeOut {to {opacity: 0; visibility: hidden;} }
+
+header {
+  text-align: center;
+  padding: 25px;
+  font-size: 28px;
+  font-weight: 600;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  border-bottom: 1px solid rgba(255,255,255,0.25);
+}
+
+/* NAV */
+.nav-search {
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(255,255,255,0.4);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  color: var(--fg);
+  outline: none;
+  transition: 0.3s;
+}
+.nav-search:focus {
+  border-color: var(--accent);
+  transform: scale(1.05);
+}
+.nav-pop {
+  position: relative;
+  padding: 6px 10px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.3s;
+}
+.nav-pop:hover {
+  background: var(--glass);
+  transform: scale(1.15);
+}
+.nav-pop::after {
+  content: attr(data-info);
+  position: absolute;
+  top: 120%;
+  left: 0;
+  padding: 10px;
+  background: rgba(255,255,255,0.85);
+  color: #000;
+  font-size: 12px;
+  border-radius: var(--radius);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(5px) scale(0.9);
+  transition: 0.25s;
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+.nav-pop:hover::after {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 22px;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.nav-left {
+display: flex;
+gap: 18px;
+align-items: center;
+}
+.nav-left a:hover {color: var(--accent);} 
+.menu-icon, .home-icon {
+  font-size: 28px;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+.menu-icon.open {transform: rotate(90deg) scale(1.2);} 
+.mode-toggle {cursor: pointer;}
+
+/* SIDEBAR */
+.sidebar {
+  position: fixed;
+  top: 0;
+  right: -260px;
+  width: 250px;
+  height: 100%;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  transition: 0.4s;
+  box-shadow: -4px 0 14px rgba(0,0,0,0.25);
+  opacity: 0;
+  z-index: 9999;
+}
+.sidebar.open {right: 0; opacity: 1;} 
+.sidebar a {
+  padding: 10px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  color: var(--fg);
+  transition: 0.3s;
+}
+.sidebar a:hover {background: var(--accent); color: white;} 
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(6px);
+  opacity: 0; visibility: hidden;
+  transition: 0.3s; z-index: 999;
+}
+.overlay.show {opacity: 1; visibility: visible;} 
+
+/* HERO VIDEO */
+.hero {
+  height: 80vh;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+}
+.hero video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  filter: brightness(0.65);
+}
+.hero-content {
+  text-align: center;
+  animation: fadeUp 0.9s ease;
+}
+.hero-content h1 {font-size: 45px; font-weight: 700;} 
+.hero-content p {font-size: 18px; opacity: .9; max-width: 500px; margin: 10px auto;} 
+.hero-content button {
+  margin-top: 20px;
+  padding: 14px 40px;
+  border-radius: var(--radius);
+  border: none;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-size: 18px;
+  transition: .3s;
+}
+.hero-content button:hover {transform: scale(1.05);} 
+
+/* CAMPUS CARD GRID */
+.section {padding: 70px 20px; text-align: center;} 
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+  gap: 25px;
+  max-width: 1100px;
+  margin: auto;
+}
+.card {
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  transition: .3s;
+}
+.card:hover {transform: translateY(-6px);} 
+
+/* MAP SECTION */
+.map-section iframe {
+  width: 100%;
+  height: 350px;
+  border-radius: var(--radius);
+  border: none;
+}
+
+/* FOOTER NAV (MOBILE) */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--glass);
+  backdrop-filter: var(--blur);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  z-index: 2000;
+  display: none;
+}
+.bottom-nav span {
+  font-size: 22px;
+  cursor: pointer;
+}
+@media (max-width: 768px) {.bottom-nav{display: flex;} nav .nav-right a{display:none;} }
+
+@keyframes fadeUp {from {opacity:0; transform: translateY(20px);} }
+
+ /* --- STRAND IMAGES --- */
+.strand-images {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  margin: 40px 0;
+}
+.strand-images img {
+  width: 180px;
+  height: auto;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.strand-images img:hover {
+  transform: scale(1.2);
+  animation: float 1s ease-in-out infinite alternate;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.3);
+}
+@keyframes float {
+  0% {transform: scale(1.2) translateY(0);}
+  100% {transform: scale(1.2) translateY(-10px);}
+}
+.strand-images a {
+  display: inline-block;
+}
+
+/* ------------------ ENROLLMENT FORM STYLES (INSERTED) ------------------ */
+.enrollment-section {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px 80px 20px;
+  background: transparent;
+}
+
+.enrollment-card {
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: var(--blur);
+  border-radius: 12px;
+  padding: 28px;
+  max-width: 760px;
+  width: 100%;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+.enrollment-card h2 {
+  text-align: center;
+  margin-bottom: 18px;
+  color: var(--fg);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.enroll-row {
+  display: flex;
+  gap: 12px;
+}
+
+.enroll-row .col {
+  flex: 1;
+}
+
+.form-group-enroll {
+  margin-bottom: 14px;
+}
+
+.form-group-enroll label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+.form-group-enroll input[type="text"],
+.form-group-enroll input[type="number"],
+.form-group-enroll input[type="date"],
+.form-group-enroll select {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid #cfcfcf;
+  font-size: 14px;
+  outline: none;
+}
+
+.form-group-enroll input:focus,
+.form-group-enroll select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(195,154,89,0.12);
+}
+
+.name-fields-enroll {
+  display: flex;
+  gap: 10px;
+}
+
+.name-fields-enroll input { flex: 1; }
+
+.strand-options-enroll {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.submit-enroll {
+  margin-top: 12px;
+  display: inline-block;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform .12s ease;
+}
+.submit-enroll:hover { transform: scale(1.02); }
+
+/* responsive */
+@media (max-width: 720px) {
+  .enroll-row { flex-direction: column; }
+  .name-fields-enroll { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="loading-screen"><div class="loader"></div></div>
+
+<header>Nama National High School</header>
+<nav>
+	<div class="nav-left">
+		<span class="menu-icon" onclick="toggleSidebar()">☰</span>
+		<input type="text" id="searchInput" placeholder="Search..." class="nav-search" />
+		<a href="C:\Users\Admin\Downloads\Website ZLPJM Grand Project\Zyrhon's Group.html" class="home-icon">🏠</a>
+	</div>
+</nav>
+
+<div class="sidebar">
+  <a href="C:\Users\Admin\Downloads\Website ZLPJM Grand Project\Strands.html">Strands</a>
+  <a href="C:\Users\Admin\Downloads\Website ZLPJM Grand Project\Facilities.html">Facilities</a>
+  <a href="C:\Users\Admin\Downloads\Website ZLPJM Grand Project\Faculty.html">Faculty</a>
+  <a href="C:\Users\Admin\Downloads\Website ZLPJM Grand Project\achievementss.html">Achievements</a>
+  <a href="C:\Users\Admin\Downloads\Website ZLPJM Grand Project\Projects.html">Projects</a>
+  <a href="C:\Users\Admin\Downloads\Website ZLPJM Grand Project\activities.html">Activities</a>
+  <a href="C:\Users\Admin\Downloads\Website ZLPJM Grand Project\Enrollment form.html">Enrollment</a>
+  <a href="C:\Users\Admin\Downloads\Website ZLPJM Grand Project\Student.html">Students</a>
+</div>
+<div class="overlay" onclick="toggleSidebar()"></div>
+
+<!-- ====== INSERTED: ENROLLMENT FORM (only inserted here) ====== -->
+<section class="enrollment-section" aria-label="Enrollment Form">
+  <div class="enrollment-card" role="region" aria-labelledby="enroll-title">
+    <h2 id="enroll-title">Enrollment Form</h2>
+
+    <!-- Form submits to FormSubmit which will forward to the provided gmail.
+         No backend required. You can change the action email if needed. -->
+    <form id="enrollmentForm" action="https://formsubmit.co/tempesttrimiru@gmail.com" method="POST" autocomplete="on">
+      <!-- FormSubmit hidden options -->
+      <input type="hidden" name="_captcha" value="false">
+      <!-- If you want a redirect page after submit, change _next to your page, e.g. thankyou.html -->
+      <input type="hidden" name="_subject" value="New Enrollment Submission">
+
+      <!-- Full name -->
+      <div class="form-group-enroll">
+        <label>Full Name <span style="font-weight:400; font-size:13px; color:#666;">(Last, First, Middle)</span></label>
+        <div class="name-fields-enroll">
+          <input type="text" name="last_name" placeholder="Last Name" required>
+          <input type="text" name="first_name" placeholder="First Name" required>
+          <input type="text" name="middle_name" placeholder="Middle Name">
+        </div>
+      </div>
+
+      <!-- Sex / Age -->
+      <div class="enroll-row">
+        <div class="col form-group-enroll">
+          <label>Sex</label>
+          <select name="sex" required>
+            <option value="">Select Sex</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="col form-group-enroll">
+          <label>Age</label>
+          <input type="number" name="age" min="1" max="120" placeholder="Age" required>
+        </div>
+      </div>
+
+      <!-- Birthdate / Place of Birth -->
+      <div class="enroll-row">
+        <div class="col form-group-enroll">
+          <label>Birthdate</label>
+          <input type="date" name="birthdate" required>
+        </div>
+        <div class="col form-group-enroll">
+          <label>Place of Birth</label>
+          <input type="text" name="birthplace" placeholder="City / Province" required>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="form-group-enroll">
+        <label>Current Address</label>
+        <input type="text" name="address" placeholder="Complete Address" required>
+      </div>
+
+      <!-- LRN -->
+      <div class="form-group-enroll">
+        <label>LRN Number</label>
+        <input type="text" name="lrn" placeholder="Learner Reference Number" required>
+      </div>
+
+      <!-- Previous schools -->
+      <div class="form-group-enroll">
+        <label>Previous School Information</label>
+        <input type="text" name="elem_school" placeholder="Graduated Elementary School" required style="margin-bottom:8px;">
+        <input type="text" name="high_school" placeholder="Graduated Junior High School" required>
+      </div>
+
+      <!-- Grade level -->
+      <div class="form-group-enroll">
+        <label>Grade Level to Enroll</label>
+        <select name="grade_level" required>
+          <option value="">Select Grade Level</option>
+          <option>Grade 7</option>
+          <option>Grade 8</option>
+          <option>Grade 9</option>
+          <option>Grade 10</option>
+          <option>Grade 11</option>
+          <option>Grade 12</option>
+        </select>
+      </div>
+
+      <!-- Senior HS strand (three choices) -->
+      <div class="form-group-enroll">
+        <label>Senior High School Strand (if applicable)</label>
+        <div class="strand-options-enroll">
+          <label><input type="radio" name="strand" value="HUMSS"> HUMSS</label>
+          <label><input type="radio" name="strand" value="HE"> HE</label>
+          <label><input type="radio" name="strand" value="ICT"> ICT</label>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div>
+        <button type="submit" class="submit-enroll">Submit Enrollment</button>
+      </div>
+    </form>
+  </div>
+</section>
+<!-- ====== END INSERTION ====== -->
+
+<!-- CAMPUS CARDS -->
+
+<!-- MAP -->
+
+<!-- MOBILE NAV -->
+<div class="bottom-nav">
+  <span>🏠</span>
+  <span>📚</span>
+  <span>🗺️</span>
+  <span onclick="toggleSidebar()">☰</span>
+</div>
+
+<div class="footer-space"></div>
+
+<script>
+
+// Map search terms to their corresponding links
+const searchMap = {
+ "strands": "Strands.html",
+  "facilities": "Facilities.html",
+  "faculty": "Faculty.html",
+  "achievements": "achievementss.html",
+  "projects": "Offerings.html",
+  "activities": "activities.html",
+  "enrollment": "Enrollment form.html",
+  "students": "Student.html",
+  "explore": "Explore Page.html",
+  "about": "about.html",
+  "developers": "Developers.html",
+  "he": "HE.html",
+  "humss": "HUMSS.html",
+  "ict": "ICT.html",
+  "home": "Zyrhon's Group.html"
+};
+
+// Handle Enter key press in search bar
+const searchInputField = document.getElementById('searchInput');
+if (searchInputField) {
+  searchInputField.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      const query = e.target.value.toLowerCase().trim();
+      if (searchMap[query]) {
+        // Open the page in the same window
+        window.location.href = searchMap[query];
+      } else {
+        alert("Page not found!");
+      }
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Basic element refs (defensive)
+  const body = document.body;
+  const sidebar = document.querySelector('.sidebar');
+  const overlay = document.querySelector('.overlay');
+  const menuIcon = document.querySelector('.menu-icon');
+  const searchInput = document.getElementById('searchInput');
+  const app = document.getElementById('app');
+
+  function toggleSidebar(){
+    if(!sidebar || !overlay || !menuIcon) return;
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+    menuIcon.classList.toggle('open');
+  }
+  // expose toggleSidebar for onclick attributes
+  window.toggleSidebar = toggleSidebar;
+
+  // Search filter (defensive)
+  function filterBoxes(searchTerm){
+    const term = (searchTerm || '').toLowerCase().trim();
+    const boxes = document.querySelectorAll('.box');
+    boxes.forEach(box => {
+      const title = (box.dataset.title || '').toLowerCase();
+      const desc = (box.dataset.desc || '').toLowerCase();
+      box.style.display = (title.includes(term) || desc.includes(term)) ? 'flex' : 'none';
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', e => filterBoxes(e.target.value));
+  }
+
+  /* MODAL SYSTEM */
+  const modalWrap = document.getElementById('modalWrap');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalCard = document.getElementById('modalCard');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalImage = document.querySelector('.modal-image img');
+  const modalBadge = document.getElementById('modalBadge');
+  const modalEnter = document.getElementById('modalEnter');
+
+  // Helper: safely show modal
+  function showModal({title = '', desc = '', img = '', badge = ''} = {}){
+    if(!modalWrap || !modalCard) return;
+    if(modalTitle) modalTitle.textContent = title;
+    if(modalDesc) modalDesc.textContent = desc;
+    if(modalImage) modalImage.src = img || '';
+    if(modalBadge) modalBadge.textContent = badge || '';
+    if(modalEnter) modalEnter.href = '#';
+
+    modalWrap.classList.add('show');
+    setTimeout(()=> modalCard.classList.add('show'), 10);
+    if(app) app.classList.add('blurred');
+    modalWrap.setAttribute('aria-hidden', 'false');
+  }
+
+  // Helper: hide modal
+  function hideModal(){
+    if(!modalWrap || !modalCard) return;
+    modalCard.classList.remove('show');
+    setTimeout(()=>{
+      modalWrap.classList.remove('show');
+      modalWrap.setAttribute('aria-hidden','true');
+      if(app) app.classList.remove('blurred');
+    }, 220);
+  }
+  window.closeModal = hideModal;
+
+  if(modalOverlay) modalOverlay.addEventListener('click', hideModal);
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape') hideModal();
+  });
+  if(modalWrap){
+    modalWrap.addEventListener('click', (e) => {
+      if(e.target === modalWrap || e.target === modalOverlay) hideModal();
+    });
+  }
+
+  const boxes = document.querySelectorAll('.box');
+  if(!boxes || boxes.length === 0){
+    console.warn('No .box elements found to attach handlers to.');
+  } else {
+    boxes.forEach(box => {
+      if(!box.hasAttribute('tabindex')) box.setAttribute('tabindex','0');
+      const openFromEvent = (ev) => {
+        const el = ev.currentTarget || ev.target || box;
+        const title = el.dataset?.title || 'Details';
+        const desc = el.dataset?.fullDesc || el.dataset?.desc || '';
+        const img = el.dataset?.img || '';
+        const badgeEl = el.querySelector?.('.badge');
+        const badgeText = badgeEl ? badgeEl.textContent : '';
+        showModal({title, desc, img, badge: badgeText});
+      };
+      box.addEventListener('click', openFromEvent);
+      box.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          openFromEvent(e);
+        }
+      });
+      box.addEventListener('mouseenter', () => {
+        const src = box.dataset?.img;
+        if(src){
+          const i = new Image();
+          i.src = src;
+        }
+      });
+      box.addEventListener('mousemove', (ev) => {
+        const rect = box.getBoundingClientRect();
+        if(!rect.width || !rect.height) return;
+        const x = (ev.clientX - rect.left) / rect.width - 0.5;
+        const y = (ev.clientY - rect.top) / rect.height - 0.5;
+        const imgEl = box.querySelector('.bg-img');
+        if(imgEl) imgEl.style.transform = `scale(1.08) translate(${x*6}px, ${y*6}px)`;
+      });
+      box.addEventListener('mouseleave', () => {
+        const imgEl = box.querySelector('.bg-img');
+        if(imgEl) imgEl.style.transform = `scale(1.06) translate(0,0)`;
+      });
+    });
+  }
+
+  window.toggleMode = function(){
+    body.classList.toggle('dark');
+  };
+});
+
+// Enrollment form submit feedback
+const enrollForm = document.getElementById('enrollmentForm');
+
+if (enrollForm) {
+  enrollForm.addEventListener('submit', function () {
+    const btn = enrollForm.querySelector('.submit-enroll');
+    btn.textContent = "Submitting...";
+    btn.disabled = true;
+  });
+}
+
+
+</script>
+
+</body>
+</html>
